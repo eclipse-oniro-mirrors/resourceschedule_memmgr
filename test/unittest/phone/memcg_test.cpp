@@ -67,35 +67,6 @@ static bool CanWriteMemcgReclaimRatios()
     return CanWriteMemcgNode("memory.zswapd_single_memcg_param") && CanReadMemcgReclaimRatios();
 }
 
-static void SkipIfMemcgMemoryStatUnavailable()
-{
-    if (!HasMemcgMemoryStat()) {
-        GTEST_SKIP() << "memcg memory.stat is unavailable";
-    }
-}
-
-static void SkipIfMemcgReclaimRatiosUnavailable()
-{
-    if (!CanWriteMemcgReclaimRatios() || !CanWriteMemcgNode("memory.app_score")) {
-        GTEST_SKIP() << "memcg score and reclaim ratio nodes are unavailable";
-    }
-}
-
-static void SkipIfMemcgReadReclaimRatiosUnavailable()
-{
-    if (!CanReadMemcgReclaimRatios()) {
-        GTEST_SKIP() << "memcg reclaim ratio node is unavailable";
-    }
-}
-
-static void SkipIfMemcgSwapInUnavailable()
-{
-    if (!CanWriteMemcgNode("memory.ub_ufs2zram_ratio") ||
-        !CanWriteMemcgNode("memory.force_swapin")) {
-        GTEST_SKIP() << "memcg swap-in nodes are unavailable";
-    }
-}
-
 class MemcgTest : public testing::Test {
 public:
     static void SetUpTestCase();
@@ -133,7 +104,9 @@ HWTEST_F(MemcgTest, CreateMemcgTest, TestSize.Level1)
 
 HWTEST_F(MemcgTest, UpdateMemInfoFromKernelTest, TestSize.Level1)
 {
-    SkipIfMemcgMemoryStatUnavailable();
+    if (!HasMemcgMemoryStat()) {
+        GTEST_SKIP() << "memcg memory.stat is unavailable";
+    }
     Memcg* memcg = new Memcg();
     bool ret = memcg->UpdateMemInfoFromKernel();
     EXPECT_EQ(ret, true);
@@ -180,7 +153,9 @@ HWTEST_F(MemcgTest, SetReclaimRatiosTest, TestSize.Level1)
 
 HWTEST_F(MemcgTest, SetScoreAndReclaimRatiosToKernelTest, TestSize.Level1)
 {
-    SkipIfMemcgReclaimRatiosUnavailable();
+    if (!CanWriteMemcgReclaimRatios() || !CanWriteMemcgNode("memory.app_score")) {
+        GTEST_SKIP() << "memcg score and reclaim ratio nodes are unavailable";
+    }
     Memcg* memcg = new Memcg();
     EXPECT_EQ(memcg->SetScoreAndReclaimRatiosToKernel(), true);
     delete memcg;
@@ -189,7 +164,10 @@ HWTEST_F(MemcgTest, SetScoreAndReclaimRatiosToKernelTest, TestSize.Level1)
 
 HWTEST_F(MemcgTest, SwapInTest, TestSize.Level1)
 {
-    SkipIfMemcgSwapInUnavailable();
+    if (!CanWriteMemcgNode("memory.ub_ufs2zram_ratio") ||
+        !CanWriteMemcgNode("memory.force_swapin")) {
+        GTEST_SKIP() << "memcg swap-in nodes are unavailable";
+    }
     Memcg* memcg = new Memcg();
     EXPECT_EQ(memcg->SwapIn(), true);
     delete memcg;
@@ -206,7 +184,9 @@ HWTEST_F(MemcgTest, GetMemcgPathTest, TestSize.Level1)
 
 HWTEST_F(MemcgTest, ReadScoreAndReclaimRatiosFromKernelTest, TestSize.Level1)
 {
-    SkipIfMemcgReadReclaimRatiosUnavailable();
+    if (!CanReadMemcgReclaimRatios()) {
+        GTEST_SKIP() << "memcg reclaim ratio node is unavailable";
+    }
     Memcg* memcg = new Memcg();
     int score = 0;
     unsigned int mem2zramRatio = 0;

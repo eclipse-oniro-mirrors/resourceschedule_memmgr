@@ -35,13 +35,6 @@ static bool IsEswapInfoAvailable()
         content.find("Total Swapout Size") != std::string::npos;
 }
 
-static void SkipIfEswapInfoUnavailable()
-{
-    if (!IsEswapInfoAvailable()) {
-        GTEST_SKIP() << "eswap info is unavailable";
-    }
-}
-
 class KernelInterfaceTest : public testing::Test {
 public:
     static void SetUpTestCase();
@@ -329,7 +322,9 @@ HWTEST_F(KernelInterfaceTest, GetCurrentBufferTest, TestSize.Level1)
 
 HWTEST_F(KernelInterfaceTest, ReadSwapOutKBSinceKernelBoot, TestSize.Level1)
 {
-    SkipIfEswapInfoUnavailable();
+    if (!IsEswapInfoAvailable()) {
+        GTEST_SKIP() << "eswap info is unavailable";
+    }
     unsigned long long retFun;
     bool ret = KernelInterface::GetInstance().ReadSwapOutKBSinceKernelBoot("/dev/memcg/memory.eswap_info",
                                                                                 "Total Swapout Size", retFun);
