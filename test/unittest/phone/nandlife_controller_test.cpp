@@ -37,13 +37,6 @@ static bool IsEswapInfoAvailable()
         content.find("Total Swapout Size") != std::string::npos;
 }
 
-static void SkipIfEswapInfoUnavailable()
-{
-    if (!IsEswapInfoAvailable()) {
-        GTEST_SKIP() << "eswap info is unavailable";
-    }
-}
-
 class NandLifeControllerTest : public testing::Test {
 public:
     static void SetUpTestCase();
@@ -70,7 +63,9 @@ void NandLifeControllerTest::TearDown()
 
 HWTEST_F(NandLifeControllerTest, GetSwapOutKBSinceKernelBootTest, TestSize.Level1)
 {
-    SkipIfEswapInfoUnavailable();
+    if (!IsEswapInfoAvailable()) {
+        GTEST_SKIP() << "eswap info is unavailable";
+    }
     unsigned long long swapOutKBSinceKernelBoot = 0;
     EXPECT_EQ(NandLifeController::GetInstance().GetSwapOutKBSinceKernelBoot(swapOutKBSinceKernelBoot), true);
 }

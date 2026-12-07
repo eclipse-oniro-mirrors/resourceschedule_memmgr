@@ -56,20 +56,6 @@ static bool IsZramSwapEnabled()
     return std::strtoul(res.str(1).c_str(), nullptr, DECIMAL_BASE) > 0;
 }
 
-static void SkipIfAvailBufferNodeUnavailable()
-{
-    if (!IsAvailBufferNodeAvailable()) {
-        GTEST_SKIP() << "memcg avail_buffer node is unavailable";
-    }
-}
-
-static void SkipIfZramSwapUnavailable()
-{
-    if (!IsZramSwapEnabled()) {
-        GTEST_SKIP() << "zram swap is unavailable";
-    }
-}
-
 class AvailBufferManagerTest : public testing::Test {
 public:
     static void SetUpTestCase();
@@ -102,13 +88,17 @@ HWTEST_F(AvailBufferManagerTest, InitTest, TestSize.Level1)
 
 HWTEST_F(AvailBufferManagerTest, WriteAvailBufferToKernelTest, TestSize.Level1)
 {
-    SkipIfAvailBufferNodeUnavailable();
+    if (!IsAvailBufferNodeAvailable()) {
+        GTEST_SKIP() << "memcg avail_buffer node is unavailable";
+    }
     EXPECT_EQ(AvailBufferManager::GetInstance().WriteAvailBufferToKernel(), true);
 }
 
 HWTEST_F(AvailBufferManagerTest, SetAvailBufferTest, TestSize.Level1)
 {
-    SkipIfAvailBufferNodeUnavailable();
+    if (!IsAvailBufferNodeAvailable()) {
+        GTEST_SKIP() << "memcg avail_buffer node is unavailable";
+    }
     unsigned int availBuffer = 123;
     unsigned int minAvailBuffer = 100;
     unsigned int highAvailBuffer = 666;
@@ -134,7 +124,9 @@ HWTEST_F(AvailBufferManagerTest, CloseZswapdTest, TestSize.Level1)
 
 HWTEST_F(AvailBufferManagerTest, InitAvailBufferTest, TestSize.Level1)
 {
-    SkipIfZramSwapUnavailable();
+    if (!IsZramSwapEnabled()) {
+        GTEST_SKIP() << "zram swap is unavailable";
+    }
     AvailBufferManager::GetInstance().zramEnable_ = false;
     EXPECT_EQ(AvailBufferManager::GetInstance().zramEnable_, false);
     AvailBufferManager::GetInstance().InitAvailBuffer();
@@ -148,7 +140,9 @@ HWTEST_F(AvailBufferManagerTest, GetEventHandlerTest, TestSize.Level1)
 
 HWTEST_F(AvailBufferManagerTest, UpdateZramEnableFromKernelTest, TestSize.Level1)
 {
-    SkipIfZramSwapUnavailable();
+    if (!IsZramSwapEnabled()) {
+        GTEST_SKIP() << "zram swap is unavailable";
+    }
     AvailBufferManager::GetInstance().zramEnable_ = false;
     EXPECT_EQ(AvailBufferManager::GetInstance().zramEnable_, false);
     AvailBufferManager::GetInstance().UpdateZramEnableFromKernel();
